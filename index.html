@@ -1,0 +1,315 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.root{padding:1.5rem 0;}
+.top{margin-bottom:1.25rem;}
+.title{font-size:22px;font-weight:500;color:var(--color-text-primary);}
+.sub{font-size:13px;color:var(--color-text-secondary);margin-top:4px;}
+.toolbar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;}
+.toolbar input{flex:1;min-width:160px;}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem;}
+.ftag{font-size:11px;padding:4px 12px;border-radius:999px;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer;}
+.ftag.on{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary);}
+.stats{font-size:12px;color:var(--color-text-tertiary);margin-bottom:1.25rem;}
+.stats span{font-weight:500;color:var(--color-text-primary);}
+.list{display:flex;flex-direction:column;gap:8px;}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;transition:border-color 0.15s;}
+.card:hover{border-color:var(--color-border-secondary);}
+.card.open{border-color:var(--color-border-primary);}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1.1rem;cursor:pointer;gap:10px;}
+.head-left{display:flex;align-items:center;gap:12px;}
+.num{font-size:11px;font-weight:500;color:var(--color-text-tertiary);min-width:20px;}
+.info{}
+.brand{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-text-tertiary);margin-bottom:2px;}
+.pname{font-size:14px;font-weight:500;color:var(--color-text-primary);}
+.concept-line{font-size:12px;color:var(--color-text-secondary);margin-top:2px;}
+.head-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.pill{font-size:10px;padding:2px 9px;border-radius:999px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-tertiary);background:var(--color-background-secondary);white-space:nowrap;}
+.tog{font-size:13px;color:var(--color-text-tertiary);}
+.body-wrap{max-height:0;overflow:hidden;transition:max-height 0.35s ease;}
+.body-wrap.open{max-height:2000px;}
+.body{border-top:0.5px solid var(--color-border-tertiary);padding:1rem 1.1rem;}
+.vibe-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;}
+.vibe{font-size:11px;padding:3px 10px;border-radius:999px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);background:var(--color-background-secondary);}
+.slabel{font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-text-tertiary);margin-bottom:8px;}
+.scenes{display:flex;flex-direction:column;gap:6px;}
+.scene{display:grid;grid-template-columns:26px 1fr;gap:8px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 10px;}
+.sn{font-size:10px;font-weight:500;color:var(--color-text-tertiary);padding-top:1px;}
+.sc{}
+.stitle{font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px;}
+.sdesc{font-size:12px;color:var(--color-text-secondary);line-height:1.6;}
+.stags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+.stag{font-size:10px;padding:2px 8px;border-radius:999px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-tertiary);}
+.stag.m{border-color:#9FE1CB;color:#085041;background:#E1F5EE;}
+.stag.l{border-color:#B5D4F4;color:#185FA5;background:#E6F1FB;}
+.stag.f{border-color:#FAC775;color:#633806;background:#FAEEDA;}
+.noRes{font-size:13px;color:var(--color-text-tertiary);text-align:center;padding:2rem 0;display:none;}
+</style>
+
+<div class="root">
+<h2 class="sr-only">25 cinematic advertising video concepts — product, brand, scenes</h2>
+<div class="top">
+  <h1 class="title">25 ad video concepts</h1>
+  <p class="sub">5 scenes each · brand · product · full shot direction</p>
+</div>
+<div class="toolbar"><input type="text" id="q" placeholder="Search brand, product, concept..." oninput="render()"></div>
+<div class="filters" id="filters"></div>
+<div class="stats" id="stats"></div>
+<div class="list" id="list"></div>
+<div class="noRes" id="noRes">No results.</div>
+</div>
+
+<script>
+const ads=[
+  {num:"01",brand:"Zara",product:"Femme Eau de Parfum",cat:"Fragrance",concept:"A slow-burn seduction. Shadow, skin, and glass.",vibe:["Deep shadow","Warm amber","Slow motion","Sensual minimal"],scenes:[
+    {t:"Darkness, then glass",d:"Cold open. Pitch black. A single thin light catches the glass bottle edge. Slow fade in from nothing.",m:"Static macro",l:"One rim light cold",f:"None"},
+    {t:"Bottle lifts from water",d:"The bottle rises in extreme slow-mo from a shallow pool of water. Droplets cascade off the base.",m:"Vertical push up",l:"Backlit warm",f:"Water droplet splash"},
+    {t:"Liquid pour — glass macro",d:"Perfume liquid pours inside the bottle, swirling in amber. Extreme macro, fills frame.",m:"Static macro",l:"Transmitted light through glass",f:"None"},
+    {t:"Skin contact",d:"A wrist is raised, perfume mist catches in backlight. The mist hangs in the air.",m:"Static, subject moves",l:"Hard backlight",f:"Mist particles"},
+    {t:"Bottle on black marble — lock off",d:"Product centered on wet black marble. Still. Name appears in thin serif.",m:"Static",l:"Overhead soft spot",f:"Text fade in"}
+  ]},
+  {num:"02",brand:"Apple",product:"MacBook Air M3",cat:"Device",concept:"Thin as an idea. Fast as a thought.",vibe:["Bone white","Clinical precision","Minimal motion","Cold blue edge"],scenes:[
+    {t:"Edge reveal from white",d:"Camera finds the 11mm edge of the MacBook on a white surface. Impossibly thin. Slow push in.",m:"Slow push macro",l:"Diffused even overhead",f:"None"},
+    {t:"Lid opens — light spills",d:"The lid opens slowly. Screen light spills out and illuminates the keyboard in the dark.",m:"Static, product moves",l:"Dark void, screen light only",f:"Screen glow"},
+    {t:"Keyboard top-down",d:"Top-down macro across the keyboard. Camera drags slowly. Keys sharp.",m:"Overhead drag left to right",l:"Raking side light",f:"None"},
+    {t:"Floating 360",d:"MacBook open at 90°, slow orbit. Camera level. Against pure white.",m:"360 orbit",l:"Two soft side rims",f:"None"},
+    {t:"Lock-off — lid close",d:"Lid closes softly. Apple logo glows, fades. Product line only. Text in.",m:"Static front",l:"Clean white studio",f:"Text: 'MacBook Air M3'"}
+  ]},
+  {num:"03",brand:"Red Bull",product:"Red Bull Energy Drink",cat:"Beverage",concept:"The moment before everything changes.",vibe:["Electric blue","High contrast","Kinetic energy","Ice cold"],scenes:[
+    {t:"Can emerges from ice",d:"Can pushes up through a bed of crushed ice in slow-mo. Ice shards fly.",m:"Vertical push up slow-mo",l:"Cold blue overhead",f:"Ice particle burst"},
+    {t:"Can crack open — sound wave",d:"Pull tab cracks. Macro on the opening. Carbonation mist rises.",m:"Static macro",l:"Hard side light",f:"Mist vapor"},
+    {t:"Pour in glass — slow-mo",d:"Liquid pours into a clear glass. Bubbles race upward. Backlit.",m:"Static, liquid moves",l:"Backlit warm",f:"Bubble trail"},
+    {t:"Can condensation macro",d:"Camera drags across cold condensation on the can surface. Droplets sharp.",m:"Macro drag",l:"Cold blue side rim",f:"None"},
+    {t:"Can held up — sky or void",d:"Can raised against deep blue void. Single beam of light hits the top.",m:"Static hold",l:"Single overhead spot",f:"Text: 'Red Bull'"}
+  ]},
+  {num:"04",brand:"Loewe",product:"Puzzle Bag",cat:"Bag",concept:"Architecture you can carry.",vibe:["Toffee leather","Structural shadow","Editorial cold","Craft precision"],scenes:[
+    {t:"Single corner — macro",d:"Extreme macro on the signature puzzle corner seam. Light rakes across the geometry.",m:"Static macro",l:"Hard raking side",f:"None"},
+    {t:"Bag drops onto white surface",d:"Bag falls in slow-mo. Lands flat. The structured form holds perfectly.",m:"Slow-mo drop",l:"Overhead even",f:"None"},
+    {t:"Leather grain drag",d:"Camera travels slowly across the smooth toffee leather surface. Every pore visible.",m:"Macro drag",l:"Raking side light",f:"None"},
+    {t:"360 orbit — eye level",d:"Bag on surface. Camera orbits low. Dramatic side lighting follows.",m:"Low orbit 360",l:"One warm key, one cold fill",f:"None"},
+    {t:"Hand pick-up — walk away",d:"A hand lifts the bag. Person walks out of frame. Camera holds on empty surface.",m:"Static, subject exits",l:"Natural warm window light",f:"Text: 'Puzzle Bag — Loewe'"}
+  ]},
+  {num:"05",brand:"Spotify",product:"Spotify Premium",cat:"App / Digital",concept:"The song that changes everything.",vibe:["Neon green","Dark void","Sound is physical","Pulse and wave"],scenes:[
+    {t:"Phone in dark — app opens",d:"Phone screen on in total dark. Spotify opens. Green floods the scene.",m:"Static, screen animates",l:"Screen light only",f:"Green screen glow"},
+    {t:"Sound wave visualization",d:"Macro on phone screen showing a waveform pulsing to a beat. Camera holds.",m:"Static macro",l:"Dark, screen only",f:"Animated waveform"},
+    {t:"Earbuds drop in slow-mo",d:"AirPods fall in slow-mo onto a dark matte surface. Settle still.",m:"Slow-mo drop",l:"Cold rim light",f:"None"},
+    {t:"Headphones vibrate with bass",d:"Over-ear headphones on dark surface. At bass drop, they vibrate slightly. Slow-mo capture.",m:"Static",l:"Dark, two cold rims",f:"Motion blur on vibration"},
+    {t:"Green light sweep — phone lock",d:"Phone screen fades. A green line sweeps across the screen. Spotify logo. Text in.",m:"Static",l:"Dark",f:"Neon green line sweep"}
+  ]},
+  {num:"06",brand:"Glossier",product:"Boy Brow",cat:"Cosmetic",concept:"Effortless, like you weren't even trying.",vibe:["Soft pink","Natural light","Skin warmth","Intimate macro"],scenes:[
+    {t:"Product on bathroom shelf",d:"Boy Brow tube sits on a white bathroom shelf, morning light from window.",m:"Static lifestyle",l:"Natural window light, soft",f:"None"},
+    {t:"Wand macro — product load",d:"Wand pulled from tube. Macro on the bristles loaded with product.",m:"Static macro",l:"Overhead diffused",f:"None"},
+    {t:"Brow application close-up",d:"Macro on brow being stroked. Product builds texture. Skin visible.",m:"Static, subject moves",l:"Warm side window",f:"None"},
+    {t:"Tube rolls on marble",d:"Tube rolls slowly across white marble. Stops center frame.",m:"Object rolls in",l:"Soft overhead",f:"None"},
+    {t:"Before / after — brow only",d:"Split screen macro. Left: bare brow. Right: after Boy Brow. Cut between them.",m:"Static macro",l:"Even soft fill",f:"Clean split cut"}
+  ]},
+  {num:"07",brand:"Lays",product:"Classic Potato Chips",cat:"Snack",concept:"One chip is never enough.",vibe:["Golden yellow","High saturation","Crunch energy","Appetite forward"],scenes:[
+    {t:"Bag tear in slow-mo",d:"Hands tear the bag open. Slow-mo. Chips visible inside, crinkle catches light.",m:"Slow-mo pull apart",l:"Warm overhead",f:"None"},
+    {t:"Chip lifted — backlit",d:"Single chip held up against a warm backlight. Translucent gold. Veins of potato visible.",m:"Static, subject holds",l:"Hard backlight warm",f:"None"},
+    {t:"Chip crunch macro",d:"Macro on chip breaking between fingers. Crumbs fly in slow-mo.",m:"Slow-mo macro",l:"Side warm key",f:"Crumb particle burst"},
+    {t:"Chips cascade from bag",d:"Bag tips, chips pour onto a surface in slow-mo. Pile builds.",m:"Slow-mo pour",l:"Warm overhead",f:"None"},
+    {t:"Hand in bag — grab",d:"Hand reaches into bag. Comes out with a chip. Holds it to camera.",m:"Static, hand moves",l:"Warm natural",f:"Text: 'Classic. Always.'"}
+  ]},
+  {num:"08",brand:"Patagonia",product:"Nano Puff Jacket",cat:"Apparel",concept:"Built for everywhere. Built to last.",vibe:["Earth tones","Natural outdoor light","Wind and texture","Quiet confidence"],scenes:[
+    {t:"Jacket on a rock — wind",d:"Jacket draped on a boulder. Wind catches it gently. Mountain or sky behind.",m:"Static lifestyle",l:"Natural overcast",f:"Wind cloth movement"},
+    {t:"Puffer quilting macro",d:"Macro across the quilted surface texture. Light rakes across channels.",m:"Macro drag",l:"Raking side natural",f:"None"},
+    {t:"Zip pull — slow macro",d:"Zipper pulled up slowly. Macro on teeth and pull tab.",m:"Static macro",l:"Natural side",f:"None"},
+    {t:"Person puts it on — silhouette",d:"Person shrugs into jacket facing away. Backlit by horizon light.",m:"Static wide",l:"Hard backlight natural",f:"None"},
+    {t:"Flat lay on trail ground",d:"Jacket flat on dirt trail. Boots walk into frame, step over it, walk out.",m:"Top-down static",l:"Natural daylight",f:"Text: 'Nano Puff'"}
+  ]},
+  {num:"09",brand:"Muji",product:"Aroma Diffuser",cat:"Home",concept:"Silence has a shape.",vibe:["Oatmeal white","Absolute quiet","Mist and breath","Zen stillness"],scenes:[
+    {t:"Diffuser on tatami — mist rises",d:"Diffuser sits on a woven mat. Mist rises slowly. Early morning window light.",m:"Static lifestyle",l:"Natural side window",f:"Mist vapor rise"},
+    {t:"Water fill macro",d:"Water poured into diffuser opening. Macro. Drops settle.",m:"Static macro",l:"Soft overhead",f:"None"},
+    {t:"Mist backlit close-up",d:"Camera at product level. Mist backlit by window. Particles visible.",m:"Static macro",l:"Hard backlight",f:"Mist particle glow"},
+    {t:"360 slow orbit — white void",d:"Product orbits slowly. Mist still rising. White void background.",m:"Slow 360 orbit",l:"Even soft white",f:"Mist continues"},
+    {t:"Room corner lifestyle — lock off",d:"Corner of a minimal room. Plant, diffuser, book. Mist drifts. Still.",m:"Static wide",l:"Natural window",f:"Text: 'Aroma Diffuser — Muji'"}
+  ]},
+  {num:"10",brand:"Nike",product:"Air Max 97",cat:"Footwear",concept:"Silver bullet. Street legend.",vibe:["Chrome silver","Street grit","Fast and low","Kinetic angles"],scenes:[
+    {t:"Shoe drops on wet asphalt",d:"Shoe drops in slow-mo on wet street at night. Splash.",m:"Slow-mo drop",l:"Street lamp warm overhead",f:"Water splash burst"},
+    {t:"Low angle — toe to heel",d:"Camera at ground level. Shoe in full. Slow push from toe to heel.",m:"Ground level push",l:"Two cold street rims",f:"None"},
+    {t:"Wave lines macro",d:"Macro on the signature wave midsole. Camera tracks the line.",m:"Macro track",l:"Side raking light",f:"None"},
+    {t:"Lace pull — slow-mo",d:"Laces pulled tight in slow-mo. Macro on the eyelet.",m:"Slow-mo macro",l:"Overhead warm",f:"None"},
+    {t:"Runner runs through frame",d:"Wide. Runner crosses frame fast. Camera holds. Shoe blur. Gone.",m:"Static wide, subject runs",l:"Golden hour",f:"Motion blur on runner"}
+  ]},
+  {num:"11",brand:"Aesop",product:"Resurrection Aromatique Hand Balm",cat:"Skincare",concept:"Ritual, not routine.",vibe:["Amber brown","Dark apothecary","Slow hands","Warm intimacy"],scenes:[
+    {t:"Tube on dark stone — reveal",d:"Tube rests on dark wet stone. Single overhead spot. Slow fade in.",m:"Static",l:"Single overhead spot",f:"None"},
+    {t:"Cap opens — screw macro",d:"Cap unscrews slowly. Macro on the thread.",m:"Static macro",l:"Side raking warm",f:"None"},
+    {t:"Balm on fingertip",d:"A small amount of balm pressed onto fingertip. Macro. Texture visible.",m:"Static macro",l:"Warm overhead diffused",f:"None"},
+    {t:"Hands rub — steam background",d:"Hands work the balm together. Steam or warm mist drifts behind.",m:"Static lifestyle",l:"Warm back fill",f:"Soft mist"},
+    {t:"Tube on bathroom shelf — lock",d:"Product placed back on dark wood shelf. Sits still. Text fades in.",m:"Static",l:"Warm window side",f:"Text: 'Aesop'"}
+  ]},
+  {num:"12",brand:"GoPro",product:"Hero 12 Black",cat:"Action Camera",concept:"If it moves, shoot it.",vibe:["Rugged black","Action energy","Water and dust","Dynamic cuts"],scenes:[
+    {t:"Camera underwater — looking up",d:"GoPro submerged. Looking up at surface. Light refracts above.",m:"Static underwater",l:"Natural light from above",f:"Caustic light refraction"},
+    {t:"Dust impact — ground level",d:"Motorbike wheel passes close. Camera at ground. Dust cloud hits lens.",m:"Static ground, subject passes",l:"Natural backlight",f:"Dust particle burst"},
+    {t:"Camera mount on helmet",d:"Camera snapped onto helmet mount. Quick. Click. Locked.",m:"Macro snap",l:"Outdoor natural",f:"None"},
+    {t:"Screen playback — action clip",d:"Macro on the rear screen playing a clip of the action just shot.",m:"Static macro",l:"Screen light only",f:"Screen animation"},
+    {t:"Thrown up — catches air",d:"Camera tossed upward in slow-mo. Tumbles. Catches all angles.",m:"Slow-mo throw",l:"Open sky",f:"None"}
+  ]},
+  {num:"13",brand:"Nespresso",product:"Vertuo Pop Machine",cat:"Beverage",concept:"A cup worth waking up for.",vibe:["Deep espresso brown","Steam and warmth","Morning ritual","Rich and slow"],scenes:[
+    {t:"Machine on counter — morning",d:"Machine on marble counter. Soft morning window light. Steam rises from cup.",m:"Static lifestyle",l:"Natural side window warm",f:"Steam vapor"},
+    {t:"Capsule insert — macro",d:"Capsule pushed into machine slowly. Macro on the lock mechanism.",m:"Static macro",l:"Overhead diffused",f:"None"},
+    {t:"Coffee pour — slow-mo",d:"Espresso pours into cup in slow-mo. Crema forms on top. Backlit.",m:"Static slow-mo",l:"Backlit warm",f:"None"},
+    {t:"Cup surface — crema macro",d:"Macro on espresso crema surface. Bubbles, oil rings, micro texture.",m:"Top-down macro",l:"Overhead diffused",f:"None"},
+    {t:"First sip — hands and steam",d:"Hands wrap around cup. Steam rises. Slow tilt to drink. Cut before lips.",m:"Static lifestyle",l:"Natural warm window",f:"Text: 'Vertuo Pop'"}
+  ]},
+  {num:"14",brand:"Teenage Engineering",product:"Pocket Operator PO-33",cat:"Device",concept:"Small machine. Big sound.",vibe:["Calculator aesthetic","Primary color pops","Flat lay energy","Playful precision"],scenes:[
+    {t:"Top-down — device on grid paper",d:"PO-33 flat on grid paper. Top-down. Camera holds still.",m:"Static top-down",l:"Even overhead",f:"None"},
+    {t:"Button press — slow-mo",d:"Finger presses a button in slow-mo. Macro on the button depressing.",m:"Slow-mo macro",l:"Side raking",f:"None"},
+    {t:"Screen animation close-up",d:"Macro on the tiny LED screen showing a pixel animation synced to beat.",m:"Static macro",l:"Screen light",f:"Screen pixel animation"},
+    {t:"Device floats — rotating",d:"PO-33 rotates slowly on a horizontal axis. Against white void.",m:"Slow orbit",l:"Two soft side rims",f:"None"},
+    {t:"Laid next to coffee — lifestyle",d:"Device on café table next to an espresso. Hands in frame. Casual.",m:"Static lifestyle",l:"Natural café light",f:"Text: 'PO-33 KO'"}
+  ]},
+  {num:"15",brand:"Clinique",product:"Black Honey Lip Gloss",cat:"Cosmetic",concept:"One shade. Every skin.",vibe:["Honey amber","Gloss texture","Skin warmth","Intimate close-up"],scenes:[
+    {t:"Wand pulled — gloss drip",d:"Wand pulled from tube slowly. A single drip of honey gloss hangs. Backlit.",m:"Static macro",l:"Hard backlight warm",f:"Gloss drip slow-mo"},
+    {t:"Gloss on lip — macro",d:"Macro on lips as gloss applied. Texture and shine fill the frame.",m:"Static macro",l:"Warm diffused front",f:"None"},
+    {t:"Tube rolls on amber surface",d:"Tube rolls across an amber-toned surface. Stops. Gloss catching light.",m:"Object roll",l:"Warm overhead",f:"None"},
+    {t:"Three tones — side by side",d:"Three Black Honey shades lined up. Top-down. Camera pushes in slowly.",m:"Slow push top-down",l:"Overhead even",f:"None"},
+    {t:"Lip close — smile",d:"Lips part into a smile. Gloss catches the light. Cut to product only.",m:"Static macro",l:"Warm key",f:"Text: 'Black Honey'"}
+  ]},
+  {num:"16",brand:"Rimowa",product:"Original Cabin Luggage",cat:"Bag / Travel",concept:"The sound of departure.",vibe:["Aluminum cold","Airport drama","Groove and shadow","Silver precision"],scenes:[
+    {t:"Grooves — raking light macro",d:"Extreme macro across aluminum grooves. Shadow falls deep in channels.",m:"Macro drag",l:"Hard raking side",f:"None"},
+    {t:"Case wheels on marble floor",d:"Wheels roll across shiny marble. Low angle. Reflection below.",m:"Low angle tracking",l:"Overhead airport warm",f:"None"},
+    {t:"Handle extend — slow-mo",d:"Telescopic handle pulls up in slow-mo. Macro on mechanism.",m:"Static macro slow-mo",l:"Side rim cold",f:"None"},
+    {t:"Lid opens — interior reveal",d:"Case opens. Camera dollies into organized interior.",m:"Slow push in",l:"Overhead warm",f:"None"},
+    {t:"Case in terminal — silhouette",d:"Person wheels case through backlit terminal. Silhouette. Gone.",m:"Static wide",l:"Hard backlight",f:"Text: 'Original — Rimowa'"}
+  ]},
+  {num:"17",brand:"Oatly",product:"Oat Drink Barista Edition",cat:"Beverage",concept:"Pour something better.",vibe:["Cream and oat white","Warm café","Honest and bold","Latte art moment"],scenes:[
+    {t:"Carton on café counter — tilt",d:"Carton tilts into frame on a coffee bar. Morning light. Casual.",m:"Static, object tilts in",l:"Natural warm café",f:"None"},
+    {t:"Pour into espresso — slow-mo",d:"Oat milk pours into espresso. Latte art forms. Backlit through glass.",m:"Static slow-mo",l:"Backlit warm",f:"None"},
+    {t:"Packaging text — macro",d:"Camera drags slowly across the Oatly carton text. Quirky copy in macro.",m:"Macro drag",l:"Even overhead",f:"None"},
+    {t:"Steam wand froths milk",d:"Steam wand enters oat milk. Micro-foam builds. Macro.",m:"Static macro",l:"Overhead diffused",f:"Vapor steam"},
+    {t:"Barista hands — top-down",d:"Top-down on barista hands pouring latte art. Cup centered.",m:"Top-down static",l:"Warm overhead spot",f:"Text: 'Barista Edition'"}
+  ]},
+  {num:"18",brand:"Moleskine",product:"Classic Hardcover Notebook",cat:"Stationery",concept:"Every great idea started here.",vibe:["Ink black","Warm paper","Writer's intimacy","Slow and intentional"],scenes:[
+    {t:"Notebook on wooden desk",d:"Notebook closed on worn wooden desk. Single lamp light. Pen beside it.",m:"Static lifestyle",l:"Warm desk lamp",f:"None"},
+    {t:"Cover texture macro",d:"Camera macro on the cover. Fingertip grazes it slowly. Texture catches light.",m:"Static macro",l:"Raking warm side",f:"None"},
+    {t:"Pages flip — slow-mo",d:"Pages flipped in slow-mo. Blank pages, some with writing. Paper blur.",m:"Static slow-mo",l:"Overhead warm",f:"Page motion blur"},
+    {t:"Pen writing — macro",d:"Pen tip on paper. Ink flows. Macro. The scratch of writing implied.",m:"Static macro",l:"Side lamp warm",f:"None"},
+    {t:"Notebook closed — elastic snap",d:"Elastic band snapped shut. Macro. Book sealed. Text fades in.",m:"Static macro",l:"Overhead warm",f:"Text: 'Moleskine'"}
+  ]},
+  {num:"19",brand:"Beats",product:"Studio Pro Headphones",cat:"Audio",concept:"Hear it the way it was made.",vibe:["Matte black","Bass-heavy drama","Neon accent","Studio energy"],scenes:[
+    {t:"Headphones emerge from case",d:"Lid opens. Headphones lift out slowly. Dark void. Matte black.",m:"Vertical lift slow-mo",l:"Cold rim two sides",f:"None"},
+    {t:"Earcup rotation — logo macro",d:"Earcup rotates slowly. Macro on the Beats 'b' logo catching light.",m:"Macro orbit",l:"Single spot",f:"None"},
+    {t:"Headband flex — tension",d:"Headband stretched slowly, flexes, returns. Macro on joint.",m:"Static macro",l:"Side rim cold",f:"None"},
+    {t:"On-head — low angle",d:"Headphones on. Camera low, looking up. Subject in partial silhouette.",m:"Low angle static",l:"Strong backlight rim",f:"None"},
+    {t:"Bass drop — visual pulse",d:"Headphones on dark surface. At bass hit, a ring pulse radiates outward.",m:"Static",l:"Dark void",f:"Neon ring pulse on beat"}
+  ]},
+  {num:"20",brand:"Fenty Beauty",product:"Gloss Bomb Universal Lip Luminizer",cat:"Cosmetic",concept:"Your lips, amplified.",vibe:["Fenty pink","High gloss","Bold and warm","Body confidence"],scenes:[
+    {t:"Gloss bomb drops into frame",d:"The tube falls in slow-mo onto a pink surface. Bounces once. Stops.",m:"Slow-mo drop",l:"Warm overhead",f:"None"},
+    {t:"Wand pull — gloss string",d:"Wand pulled slow-mo. Product strings beautifully. Backlit.",m:"Static macro slow-mo",l:"Hard backlight warm",f:"Gloss string stretch"},
+    {t:"Shade range — flat lay",d:"Multiple shades fanned out on pink surface. Top-down. Camera slow push.",m:"Top-down slow push",l:"Even overhead",f:"None"},
+    {t:"Application — lip macro",d:"Wand sweeps across lip. Macro. Gloss builds, shine peaks.",m:"Static macro",l:"Warm diffused front",f:"None"},
+    {t:"Product only — lock off",d:"Gloss Bomb standing upright on reflective surface. Clean pink bg.",m:"Static",l:"Soft even",f:"Text: 'Gloss Bomb'"}
+  ]},
+  {num:"21",brand:"Anker",product:"MagGo Wireless Charger",cat:"Device",concept:"Just drop it. Done.",vibe:["Clean white","Soft glow","Minimal gesture","Precision snap"],scenes:[
+    {t:"Phone snaps to charger — macro",d:"iPhone placed on charger. Macro on the magnetic snap. Satisfying.",m:"Static macro",l:"Overhead soft",f:"Magnetic snap ring glow"},
+    {t:"Charging ring glow pulse",d:"The charging ring pulses slowly. Dark room. Only glow visible.",m:"Static",l:"Dark, product glow only",f:"Glow ring pulse"},
+    {t:"Charger on nightstand",d:"Charger on minimal nightstand. Phone charging. Evening warm light.",m:"Static lifestyle",l:"Warm bedside lamp",f:"None"},
+    {t:"Cable-free macro",d:"Macro underneath — no cables. Just the clean base.",m:"Static macro",l:"Overhead even",f:"None"},
+    {t:"Phone lifted off — easy",d:"Phone lifted from charger effortlessly. One hand, one motion. Clean.",m:"Static, hand lifts",l:"Soft overhead",f:"Text: 'MagGo'"}
+  ]},
+  {num:"22",brand:"Pocky",product:"Pocky Chocolate Sticks",cat:"Snack",concept:"Share one. Keep the rest.",vibe:["Warm red","Playful energy","Chocolate texture","Fun and fast"],scenes:[
+    {t:"Box tipped — sticks pour out",d:"Box tilted. Sticks slide out in slow-mo onto white surface.",m:"Slow-mo tilt and pour",l:"Warm overhead",f:"None"},
+    {t:"Single stick — chocolate macro",d:"Single Pocky close-up. Macro on the chocolate coating texture.",m:"Static macro",l:"Raking side warm",f:"None"},
+    {t:"Two hands — one stick",d:"Two sets of fingers each grab one end of the same stick. Playful tension.",m:"Static, hands enter",l:"Natural warm",f:"None"},
+    {t:"Sticks in glass — arranged",d:"Pocky sticks arranged in a glass like a bouquet. Top-down.",m:"Top-down static",l:"Overhead even",f:"None"},
+    {t:"Box close — shake rattle",d:"Box shaken gently. Sticks rattle inside. Product front centered.",m:"Static, object shakes",l:"Warm even",f:"Text: 'Pocky'"}
+  ]},
+  {num:"23",brand:"Sonos",product:"Era 100 Speaker",cat:"Audio / Home",concept:"Every room deserves this.",vibe:["Matte white","Room warmth","Sound is space","Architectural calm"],scenes:[
+    {t:"Speaker in living room — ambient",d:"Era 100 on a shelf in a warm minimal living room. Natural light. Still.",m:"Static lifestyle wide",l:"Natural window warm",f:"None"},
+    {t:"Grille texture macro",d:"Macro on the fabric grille. Camera drags slowly across it.",m:"Macro drag",l:"Side raking",f:"None"},
+    {t:"Volume touch gesture",d:"Finger swipes the volume ring. Macro. Touch and response.",m:"Static macro",l:"Overhead even",f:"None"},
+    {t:"Speaker pair — stereo reveal",d:"Second speaker slides in from frame edge. Pair complete. Top-down.",m:"Top-down, object enters",l:"Overhead even",f:"None"},
+    {t:"Room fills with light and music",d:"Room lamp dims. Speaker glows softly. Sense of music starting.",m:"Static lifestyle",l:"Warm room ambient",f:"Subtle glow warm"}
+  ]},
+  {num:"24",brand:"Sakura",product:"Pigma Micron Pen Set",cat:"Stationery",concept:"The line that defines everything.",vibe:["Ink black on white","Artist's hand","Fine and precise","Clean creative"],scenes:[
+    {t:"Pens arranged — top-down reveal",d:"Pens arranged by nib size. Top-down. Camera slow pull back.",m:"Top-down pull back",l:"Even overhead",f:"None"},
+    {t:"Nib macro — tip on paper",d:"Extreme macro on nib tip touching paper. Ink pools microscopically.",m:"Static macro",l:"Side raking",f:"None"},
+    {t:"Line being drawn — slow-mo",d:"Pen draws a clean line in slow-mo. Ink wet and sharp behind nib.",m:"Static macro slow-mo",l:"Overhead even",f:"Ink trail"},
+    {t:"Cap click — satisfying",d:"Cap placed back on pen. Macro. The click sound implied.",m:"Static macro",l:"Overhead soft",f:"None"},
+    {t:"Sketchbook flat lay — lifestyle",d:"Open sketchbook with Micron pen. Hand in frame, resting. Creative calm.",m:"Top-down lifestyle",l:"Natural window light",f:"Text: 'Pigma Micron'"}
+  ]},
+  {num:"25",brand:"Arc'teryx",product:"Atom LT Hoody",cat:"Apparel",concept:"Engineered for the in-between.",vibe:["Storm grey","Technical texture","Wind resistance","Quiet performance"],scenes:[
+    {t:"Jacket in mist — outdoor",d:"Person in jacket stands in mountain mist. Camera holds wide. Still.",m:"Static wide outdoor",l:"Natural overcast",f:"Mist atmosphere"},
+    {t:"Fabric macro — Coreloft fill",d:"Macro across the quilted insulation panels. Light rakes the texture.",m:"Macro drag",l:"Hard raking natural",f:"None"},
+    {t:"Zip and storm flap — macro",d:"Centre zip closed, storm flap snapped shut. Macro sequence.",m:"Static macro",l:"Overhead natural",f:"None"},
+    {t:"Packability — stuff into pocket",d:"Jacket stuffed into its own pocket. Hands compress it small. Quick.",m:"Static, hands move",l:"Natural overhead",f:"None"},
+    {t:"Running ridge — silhouette",d:"Person runs along a ridge line. Jacket visible against open sky.",m:"Static wide, subject moves",l:"Open sky backlight",f:"Text: 'Atom LT Hoody'"}
+  ]}
+];
+
+const cats=[...new Set(ads.map(a=>a.cat))].sort();
+let activeCat="all";
+let openIdx=null;
+
+function render(){
+  const q=document.getElementById('q').value.toLowerCase();
+  const list=document.getElementById('list');
+  const noRes=document.getElementById('noRes');
+  const stats=document.getElementById('stats');
+
+  const filtered=ads.filter(a=>{
+    const catOk=activeCat==="all"||a.cat===activeCat;
+    if(!catOk)return false;
+    if(!q)return true;
+    return a.brand.toLowerCase().includes(q)||a.product.toLowerCase().includes(q)||a.concept.toLowerCase().includes(q)||a.scenes.some(s=>s.t.toLowerCase().includes(q)||s.d.toLowerCase().includes(q));
+  });
+
+  stats.innerHTML=`<span>${filtered.length}</span> concepts`;
+  if(!filtered.length){list.innerHTML='';noRes.style.display='block';return;}
+  noRes.style.display='none';
+
+  list.innerHTML=filtered.map(a=>{
+    const i=ads.indexOf(a);
+    const isOpen=openIdx===i;
+    return `<div class="card${isOpen?' open':''}" id="c-${i}">
+      <div class="card-head" onclick="toggle(${i})">
+        <div class="head-left">
+          <span class="num">${a.num}</span>
+          <div class="info">
+            <div class="brand">${a.brand}</div>
+            <div class="pname">${a.product}</div>
+            <div class="concept-line">${a.concept}</div>
+          </div>
+        </div>
+        <div class="head-right">
+          <span class="pill">${a.cat}</span>
+          <span class="pill">${a.scenes.length} scenes</span>
+          <span class="tog">${isOpen?'−':'+'}</span>
+        </div>
+      </div>
+      <div class="body-wrap${isOpen?' open':''}">
+        <div class="body">
+          <div class="slabel">Vibe</div>
+          <div class="vibe-row">${a.vibe.map(v=>`<span class="vibe">${v}</span>`).join('')}</div>
+          <div class="slabel">Scenes</div>
+          <div class="scenes">
+            ${a.scenes.map((s,si)=>`<div class="scene">
+              <span class="sn">${String(si+1).padStart(2,'0')}</span>
+              <div class="sc">
+                <div class="stitle">${s.t}</div>
+                <div class="sdesc">${s.d}</div>
+                <div class="stags">
+                  <span class="stag m">${s.m}</span>
+                  <span class="stag l">${s.l}</span>
+                  ${s.f&&s.f!=='None'?`<span class="stag f">${s.f}</span>`:''}
+                </div>
+              </div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function buildFilters(){
+  const el=document.getElementById('filters');
+  el.innerHTML=`<button class="ftag on" data-c="all" onclick="setCat('all')">All</button>`+cats.map(c=>`<button class="ftag" data-c="${c}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+
+function setCat(c){activeCat=c;openIdx=null;document.querySelectorAll('.ftag').forEach(b=>b.classList.toggle('on',b.dataset.c===c));render();}
+function toggle(i){openIdx=openIdx===i?null:i;render();}
+buildFilters();
+render();
+</script>
